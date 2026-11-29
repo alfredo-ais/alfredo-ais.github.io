@@ -3,7 +3,7 @@ const CONFIG = {
   v: 1,
   logo: "assets/logo/logo.png",              // replace the file (same name) or change this path
   flash: ["assets/flash/flash-1.png", "assets/flash/flash-2.png", "assets/flash/flash-3.png"],
-  flashTotalMs: 100,                         // all flash images together
+  flashTotalMs: 50,                         // all flash images together
   logoMs: 2200,                              // how long the logo shows
   volume: { min: 0.15, max: 0.6 },           // chapter 1 -> last chapter
   // To add a chapter: add a file in /chapters and one line here.
