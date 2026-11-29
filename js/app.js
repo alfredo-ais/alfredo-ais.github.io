@@ -15,7 +15,7 @@ const SCENE = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><
 <g class="eye" stroke="#000" stroke-width="2"><ellipse cx="345" cy="292" rx="20" ry="10" fill="#fff"/><circle cx="345" cy="292" r="6"/>
 <ellipse cx="200" cy="90" rx="16" ry="8" fill="#fff"/><circle cx="200" cy="90" r="5"/><ellipse cx="132" cy="215" rx="14" ry="7" fill="#fff"/><circle cx="132" cy="215" r="4"/></g></svg>`;
 app.hidden = false;
-app.innerHTML = `<div id="scene"></div><div id="vig"></div><nav id="nav"><h2>Chapters</h2><ul></ul></nav><main><article id="page"></article></main><button id="mute"></button>`;
+app.innerHTML = '<div id="scene"></div><div id="vig"><main><article id="page"></article><main><div id="tools"><div id="chap"><button id="book" aria-label="Chapters">📖</button><nav id="nav"><ul></nav></div><button id="mute"></button></div>';
 const nav = () => $("#nav ul").innerHTML = C.chapters.map((c, i) => {
   const s = i > P.unlocked ? "locked" : P.read.includes(i) ? "read" : "open";
   return `<li class="${s}${i === P.current ? " cur" : ""}" data-i="${i}"><span>${{ locked: "🔒", read: "✔", open: "🙂" }[s]}</span> ${c.title}</li>`; }).join("");
@@ -37,7 +37,8 @@ async function open(i) {
   const k = $("#cont"); if (k) k.onchange = () => { if (!k.checked) return; P.unlocked = Math.max(P.unlocked, i + 1); P.current = i + 1; if (!P.read.includes(i)) P.read.push(i); save(); location.reload(); };
 }
 $("#nav ul").onclick = e => { const li = e.target.closest("li"); if (!li) return; const i = +li.dataset.i; if (i <= P.unlocked) open(i); else { li.classList.add("shake"); setTimeout(() => li.classList.remove("shake"), 400); } };
-const mb = $("#mute"), lab = () => mb.textContent = muted ? "Sound off" : "Sound on";
+const mb = $("#mute"), lab = () => { mb.textContent = muted ? "🔇" : "🔊"; mb.setAttribute("aria-label", muted ? "Sound off" : "Sound on"); };
+$("#book").onclick = () => $("#chap").classList.toggle("open");
 mb.onclick = () => { muted = !muted; if (a) a.muted = muted; lab(); }; lab();
 document.addEventListener("click", () => { if (reduce || Math.random() > .15 + .7 * lvl(P.current)) return; const s = $("#scene"); s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 180); });
 open(Math.min(P.current, P.unlocked));
