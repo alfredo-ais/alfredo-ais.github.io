@@ -1,0 +1,44 @@
+(() => {
+const C = CONFIG, N = C.chapters.length, K = "ueh_progress", app = $("#app"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let P = { unlocked: 0, read: [], current: 0 }, a = null, muted = ch.sound !== "on";
+try { P = { ...P, ...JSON.parse(localStorage.getItem(K)) }; } catch (e) {}
+const save = () => { try { localStorage.setItem(K, JSON.stringify(P)); } catch (e) {} };
+const lvl = i => N > 1 ? i / (N - 1) : 0;
+const SCENE = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><defs><filter id="w"><feTurbulence baseFrequency=".03" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7"/></filter></defs>
+<rect width="800" height="500" fill="#f7f1e1"/><g filter="url(#w)" stroke="#5a4a3a" stroke-width="3">
+<circle id="sun" cx="660" cy="80" r="45" fill="#f4d03f"/>
+<ellipse cx="200" cy="90" rx="70" ry="30" fill="#bfe3f5"/><ellipse cx="450" cy="60" rx="60" ry="25" fill="#bfe3f5"/>
+<rect x="120" y="270" width="24" height="110" fill="#8b5a2b"/><circle cx="132" cy="220" r="60" fill="#6cbf4b"/>
+<rect x="300" y="240" width="170" height="140" fill="#c0392b"/><polygon points="285,240 385,155 485,240" fill="#3b7dd8"/>
+<rect x="320" y="270" width="50" height="45" fill="#fff"/><rect x="410" y="300" width="40" height="80" fill="#8b5a2b"/>
+<path d="M0 380 Q400 365 800 385 L800 500 L0 500Z" fill="#7ccf5a"/></g>
+<g class="eye" stroke="#000" stroke-width="2"><ellipse cx="345" cy="292" rx="20" ry="10" fill="#fff"/><circle cx="345" cy="292" r="6"/>
+<ellipse cx="200" cy="90" rx="16" ry="8" fill="#fff"/><circle cx="200" cy="90" r="5"/><ellipse cx="132" cy="215" rx="14" ry="7" fill="#fff"/><circle cx="132" cy="215" r="4"/></g></svg>`;
+app.hidden = false;
+app.innerHTML = `<div id="scene"></div><div id="vig"></div><nav id="nav"><h2>Chapters</h2><ul></ul></nav><main><article id="page"></article></main><button id="mute"></button>`;
+const nav = () => $("#nav ul").innerHTML = C.chapters.map((c, i) => {
+  const s = i > P.unlocked ? "locked" : P.read.includes(i) ? "read" : "open";
+  return `<li class="${s}${i === P.current ? " cur" : ""}" data-i="${i}"><span>${{ locked: "🔒", read: "✔", open: "🙂" }[s]}</span> ${c.title}</li>`; }).join("");
+function sound(i) {
+  if (a) { a.pause(); a = null; } const c = C.chapters[i]; if (!c.audio) return;
+  const t = lvl(i); a = new Audio(u(c.audio)); a.loop = true; a.muted = muted;
+  a.volume = C.volume.min + (C.volume.max - C.volume.min) * t;   // louder each chapter
+  a.preservesPitch = false; a.playbackRate = 1 - 0.3 * t;         // lower, slower, more warped each chapter
+  a.play().catch(() => {});
+}
+async function open(i) {
+  P.current = i; save(); const c = C.chapters[i];
+  app.style.setProperty("--creep", lvl(i));
+  $("#scene").innerHTML = c.art ? `<img src="${u(c.art)}" alt="">` : SCENE;
+  let h; try { h = await (await fetch(u(c.file))).text(); } catch (e) { h = "<p>This chapter could not be loaded.</p>"; }
+  $("#page").innerHTML = h + (i < N - 1 ? `<label class="cont"><input type="checkbox" id="cont"> Continue with the story?</label>` : `<p class="end">The end.</p>`) + `<i id="endmark"></i>`;
+  scrollTo(0, 0); nav(); sound(i);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { if (!P.read.includes(i)) { P.read.push(i); save(); nav(); } o.disconnect(); } }).observe($("#endmark"));
+  const k = $("#cont"); if (k) k.onchange = () => { if (!k.checked) return; P.unlocked = Math.max(P.unlocked, i + 1); P.current = i + 1; if (!P.read.includes(i)) P.read.push(i); save(); location.reload(); };
+}
+$("#nav ul").onclick = e => { const li = e.target.closest("li"); if (!li) return; const i = +li.dataset.i; if (i <= P.unlocked) open(i); else { li.classList.add("shake"); setTimeout(() => li.classList.remove("shake"), 400); } };
+const mb = $("#mute"), lab = () => mb.textContent = muted ? "Sound off" : "Sound on";
+mb.onclick = () => { muted = !muted; if (a) a.muted = muted; lab(); }; lab();
+document.addEventListener("click", () => { if (reduce || Math.random() > .15 + .7 * lvl(P.current)) return; const s = $("#scene"); s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 180); });
+open(Math.min(P.current, P.unlocked));
+})();
