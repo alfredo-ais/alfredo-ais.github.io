@@ -11,7 +11,7 @@ document.querySelectorAll("#gate .row button").forEach(b => b.onclick = async ()
 });
 $("#enter").onclick = async () => {
   $("#gate").remove(); $("#intro").hidden = false;
-  await Promise.all([CONFIG.logo, ...CONFIG.flash].map(s => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u(s); })));
+  await Promise.all([CONFIG.logo,...CONFIG.flash].map(s => {const i = new image(); i.src = u(s); return i.decode().catch(() => {}); }));
   const logo = $("#logo"), fl = $("#flash"); logo.src = u(CONFIG.logo);
   requestAnimationFrame(() => logo.classList.add("show")); await wait(CONFIG.logoMs);
   logo.classList.remove("show"); await wait(900);
