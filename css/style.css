@@ -27,9 +27,10 @@ main{margin-left:15rem;padding:2rem;position:relative}
 #mute{position:fixed;right:1rem;top:1rem;z-index:5;padding:.4rem .8rem;border-radius:.4rem;border:1px solid currentColor;background:hsl(40 40% calc(95% - var(--creep)*88%));color:inherit}
 @media(max-width:700px){#nav{position:static;width:auto;border:0}main{margin:0;padding:1rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#tools{position:fixed;top:1rem;right:1rem;z-index:5;display:flex;gap:.6rem;align-items:flex-start}
+#tools{position:fixed;top:.6rem;right:.8rem;z-index:50;display:flex;gap:.2rem;align-items:flex-start}
 #chap{position:relative}
-#book,#mute{position:static;width:3rem;height:3rem;padding:0;font-size:1.4rem;line-height:1;border-radius:50%;border:2px solid currentColor;background:hsl(40 40% calc(95% - var(--creep)*88%));color:inherit}
-#nav{display:none;position:absolute;top:3rem;right:0;left:auto;bottom:auto;width:14rem;max-height:70vh;border:2px solid currentColor;border-radius:.6rem}
+#book,#mute{position:static;width:2rem;height:2rem;padding:0;font-size:1.1rem;line-height:1;border:0;border-radius:0;background:transparent;color:inherit;opacity:.65;cursor:pointer}
+#book:hover,#mute:hover,#chap:hover #book{opacity:1}
+#nav{display:none;position:absolute;top:100%;right:0;left:auto;bottom:auto;width:14rem;max-height:70vh;border:2px solid currentColor;border-radius:.6rem}
 #chap:hover #nav,#chap:focus-within #nav,#chap.open #nav{display:block}
 main{margin-left:0}
