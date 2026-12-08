@@ -6,7 +6,7 @@ const CONFIG = {
   logoMs: 2200,
   volume: { min: 0.15, max: 0.6 },
   eyes: {
-    images: [],
+    images: ["assets/eyesbackground/eyese.png"],
     gapMs: [7000, 1500],
     maxAtOnce: [1, 7],
     size: [40, 150],
