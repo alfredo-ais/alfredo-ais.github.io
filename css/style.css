@@ -3,7 +3,7 @@
 button{font:inherit;cursor:pointer}
 #gate{position:fixed;inset:0;display:grid;place-items:center;background:#000;color:#eee;text-align:center;padding:1rem}
 #gate .box{max-width:30rem}.warn{color:#f4b6d2;border:1px solid #f4b6d2;padding:.8rem;border-radius:.4rem}
-#gate small{color:#999}.row{display:flex;gap:.6rem;justify-content:center;margin-bottom:1.4rem}
+#gate small{color:#e6e1e1}.row{display:flex;gap:.6rem;justify-content:center;margin-bottom:1.4rem}
 #gate button{background:#111;color:#eee;border:1px solid #666;padding:.6rem 1rem;border-radius:.4rem}
 #gate button.on{background:#f4b6d2;color:#000;border-color:#f4b6d2}#gate button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #enter:disabled{opacity:.35;cursor:default}
