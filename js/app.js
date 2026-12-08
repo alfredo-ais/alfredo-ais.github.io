@@ -26,13 +26,32 @@ function sound(i) {
   a.preservesPitch = false; a.playbackRate = 1 - 0.3 * t;         // lower, slower, more warped each chapter
   a.play().catch(() => {});
 }
+  let eyeTimer;
+const lerp = (r, t) => r[0] + (r[1] - r[0]) * t;
+const EYE = `<svg viewBox="0 0 60 30"><ellipse cx="30" cy="15" rx="28" ry="13" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="30" cy="15" r="8"/></svg>`;
+function eyes(i) {
+  clearTimeout(eyeTimer); $("#eyes").innerHTML = "";
+  const t = lvl(i), E = C.eyes; if (reduce || !t || !E) return;
+  const spawn = () => {
+    const box = $("#eyes");
+    if (box.children.length < Math.round(lerp(E.maxAtOnce, t))) {
+      const d = document.createElement("div"); d.className = "e";
+      d.style.cssText = `left:${Math.random() * 92}%;top:${Math.random() * 90}%;width:${lerp(E.size, t) * (.6 + Math.random() * .8)}px;--o:${lerp(E.opacity, t)}`;
+      d.innerHTML = E.images.length ? `<img src="${u(E.images[Math.floor(Math.random() * E.images.length)])}" alt="">` : EYE;
+      box.append(d); setTimeout(() => d.classList.add("on"), 50);
+      setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 900); }, lerp(E.lifeMs, t) * (.7 + Math.random() * .6));
+    }
+    eyeTimer = setTimeout(spawn, lerp(E.gapMs, t) * (.6 + Math.random() * .8));
+  };
+  eyeTimer = setTimeout(spawn, 1500);
+}
 async function open(i) {
   P.current = i; save(); const c = C.chapters[i];
   app.style.setProperty("--creep", lvl(i));
   $("#scene").innerHTML = c.art ? `<img src="${u(c.art)}" alt="">` : SCENE;
   let h; try { h = await (await fetch(u(c.file))).text(); } catch (e) { h = "<p>This chapter could not be loaded.</p>"; }
   $("#page").innerHTML = h + (i < N - 1 ? `<label class="cont"><input type="checkbox" id="cont"> Continue with the story?</label>` : `<p class="end">The end.</p>`) + `<i id="endmark"></i>`;
-  scrollTo(0, 0); nav(); sound(i);
+  scrollTo(0, 0); nav(); sound(i); eyes(i);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { if (!P.read.includes(i)) { P.read.push(i); save(); nav(); } o.disconnect(); } }).observe($("#endmark"));
   const k = $("#cont"); if (k) k.onchange = () => { if (!k.checked) return; P.unlocked = Math.max(P.unlocked, i + 1); P.current = i + 1; if (!P.read.includes(i)) P.read.push(i); save(); location.reload(); };
 }
