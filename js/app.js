@@ -1,9 +1,9 @@
 (() => {
 const C = CONFIG, N = C.chapters.length, K = "ueh_progress", app = $("#app"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let P = { unlocked: 0, read: [], current: 0 }, a = null, muted = ch.sound !== "on";
+let P = { unlocked: 0, read: [], current: 0 }, a = null, muted = ch.sound !== "on", eyeTimer;
 try { P = { ...P, ...JSON.parse(localStorage.getItem(K)) }; } catch (e) {}
 const save = () => { try { localStorage.setItem(K, JSON.stringify(P)); } catch (e) {} };
-const lvl = i => N > 1 ? i / (N - 1) : 0;
+const lvl = i => N > 1 ? i / (N - 1) : 0, lerp = (r, t) => r[0] + (r[1] - r[0]) * t;
 const SCENE = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><defs><filter id="w"><feTurbulence baseFrequency=".03" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7"/></filter></defs>
 <rect width="800" height="500" fill="#f7f1e1"/><g filter="url(#w)" stroke="#5a4a3a" stroke-width="3">
 <circle id="sun" cx="660" cy="80" r="45" fill="#f4d03f"/>
@@ -11,9 +11,8 @@ const SCENE = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><
 <rect x="120" y="270" width="24" height="110" fill="#8b5a2b"/><circle cx="132" cy="220" r="60" fill="#6cbf4b"/>
 <rect x="300" y="240" width="170" height="140" fill="#c0392b"/><polygon points="285,240 385,155 485,240" fill="#3b7dd8"/>
 <rect x="320" y="270" width="50" height="45" fill="#fff"/><rect x="410" y="300" width="40" height="80" fill="#8b5a2b"/>
-<path d="M0 380 Q400 365 800 385 L800 500 L0 500Z" fill="#7ccf5a"/></g>
-<g class="eye" stroke="#000" stroke-width="2"><ellipse cx="345" cy="292" rx="20" ry="10" fill="#fff"/><circle cx="345" cy="292" r="6"/>
-<ellipse cx="200" cy="90" rx="16" ry="8" fill="#fff"/><circle cx="200" cy="90" r="5"/><ellipse cx="132" cy="215" rx="14" ry="7" fill="#fff"/><circle cx="132" cy="215" r="4"/></g></svg>`;
+<path d="M0 380 Q400 365 800 385 L800 500 L0 500Z" fill="#7ccf5a"/></g></svg>`;
+const EYE = `<svg viewBox="0 0 60 30"><ellipse cx="30" cy="15" rx="28" ry="13" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="30" cy="15" r="8"/></svg>`;
 app.hidden = false;
 app.innerHTML = `<div id="scene"></div><div id="vig"></div><div id="eyes"></div><main><article id="page"></article><footer id="foot"><button id="erase">Erase my data</button></footer></main><div id="tools"><div id="chap"><button id="book" aria-label="Chapters">📖</button><nav id="nav"><ul></ul></nav></div><button id="allow" title="Allow camera and sound" aria-label="Allow camera and sound">📷</button><button id="mute"></button></div><small id="msg"></small>`;
 const nav = () => $("#nav ul").innerHTML = C.chapters.map((c, i) => {
@@ -22,13 +21,10 @@ const nav = () => $("#nav ul").innerHTML = C.chapters.map((c, i) => {
 function sound(i) {
   if (a) { a.pause(); a = null; } const c = C.chapters[i]; if (!c.audio) return;
   const t = lvl(i); a = new Audio(u(c.audio)); a.loop = true; a.muted = muted;
-  a.volume = C.volume.min + (C.volume.max - C.volume.min) * t;   // louder each chapter
-  a.preservesPitch = false; a.playbackRate = 1 - 0.3 * t;         // lower, slower, more warped each chapter
+  a.volume = C.volume.min + (C.volume.max - C.volume.min) * t;
+  a.preservesPitch = false; a.playbackRate = 1 - 0.3 * t;
   a.play().catch(() => {});
 }
-  let eyeTimer;
-const lerp = (r, t) => r[0] + (r[1] - r[0]) * t;
-const EYE = `<svg viewBox="0 0 60 30"><ellipse cx="30" cy="15" rx="28" ry="13" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="30" cy="15" r="8"/></svg>`;
 function eyes(i) {
   clearTimeout(eyeTimer); $("#eyes").innerHTML = "";
   const t = lvl(i), E = C.eyes; if (reduce || !t || !E) return;
@@ -59,6 +55,18 @@ $("#nav ul").onclick = e => { const li = e.target.closest("li"); if (!li) return
 const mb = $("#mute"), lab = () => { mb.textContent = muted ? "🔇" : "🔊"; mb.setAttribute("aria-label", muted ? "Sound off" : "Sound on"); };
 $("#book").onclick = () => $("#chap").classList.toggle("open");
 mb.onclick = () => { muted = !muted; if (a) a.muted = muted; lab(); }; lab();
-document.addEventListener("click", () => { if (reduce || Math.random() > .15 + .7 * lvl(P.current)) return; const s = $("#scene"); s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 180); });
+$("#allow").onclick = async () => {
+  let ok = false;
+  try { (await navigator.mediaDevices.getUserMedia({ video: true, audio: true })).getTracks().forEach(t => t.stop()); ok = true; } catch (e) {}
+  muted = false; if (a) { a.muted = false; a.play().catch(() => {}); } lab();
+  ch.sound = "on"; if (ok) ch.media = "allow";
+  try { sessionStorage.setItem("ueh_gate", JSON.stringify(ch)); } catch (e) {}
+  $("#msg").textContent = ok ? "Camera, microphone, and sound are on." : "Sound is on. Camera and microphone are blocked; change this in your browser's site settings.";
+};
+document.addEventListener("click", e => {
+  if (e.target.closest("#erase")) { try { localStorage.clear(); sessionStorage.clear(); } catch (err) {} location.reload(); return; }
+  if (reduce || Math.random() > .15 + .7 * lvl(P.current)) return;
+  const s = $("#scene"); s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 180);
+});
 open(Math.min(P.current, P.unlocked));
 })();
