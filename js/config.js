@@ -11,7 +11,7 @@ const CONFIG = {
     maxAtOnce: [1, 7],
     size: [40, 150],
     opacity: [0.15, 0.9],
-    lifeMs: [2500, 6000]
+    lifeMs: [1250, 3000]
   },
   chapters: [
     { title: "Chapter 1", file: "chapters/chapter-1.html", art: null, audio: null },
