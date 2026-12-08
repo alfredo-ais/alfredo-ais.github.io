@@ -14,7 +14,7 @@ const SCENE = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><
 <path d="M0 380 Q400 365 800 385 L800 500 L0 500Z" fill="#7ccf5a"/></g></svg>`;
 const EYE = `<svg viewBox="0 0 60 30"><ellipse cx="30" cy="15" rx="28" ry="13" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="30" cy="15" r="8"/></svg>`;
 app.hidden = false;
-app.innerHTML = `<div id="scene"></div><div id="vig"></div><div id="eyes"></div><main><article id="page"></article></main><div id="tools"><div id="chap"><button id="book" aria-label="Chapters">📖</button><nav id="nav"><ul></ul></nav></div><button id="allow" title="Allow camera and sound" aria-label="Allow camera and sound">📷</button><button id="mute"></button></div><small id="msg"></small><button id="erase">Erase my data</button>;
+app.innerHTML = `<div id="scene"></div><div id="vig"></div><div id="eyes"></div><main><article id="page"></article></main><div id="tools"><div id="chap"><button id="book" aria-label="Chapters">📖</button><nav id="nav"><ul></ul></nav></div><button id="allow" title="Allow camera and sound" aria-label="Allow camera and sound">📷</button><button id="mute"></button></div><small id="msg"></small><button id="erase">Erase my data</button>`;
 const nav = () => $("#nav ul").innerHTML = C.chapters.map((c, i) => {
   const s = i > P.unlocked ? "locked" : P.read.includes(i) ? "read" : "open";
   return `<li class="${s}${i === P.current ? " cur" : ""}" data-i="${i}"><span>${{ locked: "🔒", read: "✔", open: "🙂" }[s]}</span> ${c.title}</li>`; }).join("");
