@@ -34,3 +34,7 @@ main{margin-left:15rem;padding:2rem;position:relative}
 #nav{display:none;position:absolute;top:100%;right:0;left:auto;bottom:auto;width:14rem;max-height:70vh;border:2px solid currentColor;border-radius:.6rem}
 #chap:hover #nav,#chap:focus-within #nav,#chap.open #nav{display:block}
 main{margin-left:0}
+#eyes{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#eyes .e{position:absolute;opacity:0;transition:opacity .8s}
+#eyes .e.on{opacity:var(--o)}
+#eyes .e svg,#eyes .e img{width:100%;height:auto;display:block}
