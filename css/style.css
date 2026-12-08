@@ -10,7 +10,7 @@ button{font:inherit;cursor:pointer}
 #intro{position:fixed;inset:0;background:#000;z-index:99;display:grid;place-items:center;transition:opacity 1s}#intro.out{opacity:0}
 #logo{max-width:60vw;max-height:60vh;opacity:0;transition:opacity .9s}#logo.show{opacity:1}
 #flash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:saturate(.75) brightness(.85)}
-#app{--creep:0;min-height:100vh;color:hsl(30 20% calc(15% + var(--creep)*75%))}
+#app{--creep:0;min-height:100vh;color:hsl(30 20% calc(15% + var(--creep)*25%))}
 #scene{position:fixed;inset:0;transition:filter 1s;filter:saturate(calc(1 - var(--creep)*.8)) sepia(calc(var(--creep)*.6)) brightness(calc(1 - var(--creep)*.65)) contrast(calc(1 + var(--creep)*.4))}
 #scene svg,#scene img{width:100%;height:100%;object-fit:cover;display:block}
 #sun{opacity:calc(1 - var(--creep)*.8)}
