@@ -15,9 +15,13 @@ const SCENE = `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><
 const EYE = `<svg viewBox="0 0 60 30"><ellipse cx="30" cy="15" rx="28" ry="13" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="30" cy="15" r="8"/></svg>`;
 app.hidden = false;
 app.innerHTML = `<div id="scene"></div><div id="vig"></div><div id="eyes"></div><main><article id="page"></article></main><div id="tools"><div id="chap"><button id="book" aria-label="Chapters">📖</button><nav id="nav"><ul></ul></nav></div><button id="allow" title="Allow camera and sound" aria-label="Allow camera and sound">📷</button><button id="mute"></button></div><small id="msg"></small><button id="erase">Erase my data</button>`;
-const nav = () => $("#nav ul").innerHTML = C.chapters.map((c, i) => {
-  const s = i > P.unlocked ? "locked" : P.read.includes(i) ? "read" : "open";
-  return `<li class="${s}${i === P.current ? " cur" : ""}" data-i="${i}"><span>${{ locked: "🔒", read: "✔", open: "🙂" }[s]}</span> ${c.title}</li>`; }).join("");
+const ICON = { locked: "🔒", read: "✔", open: "🙂" };
+const nav = () => {
+  $("#nav ul").innerHTML = C.chapters.map((c, i) => {
+    const s = i > P.unlocked ? "locked" : P.read.includes(i) ? "read" : "open";
+    return '<li class="' + s + (i === P.current ? " cur" : "") + '" data-i="' + i + '"><span>' + ICON[s] + "</span> " + c.title + "</li>";
+  }).join("");
+};
 function sound(i) {
   if (a) { a.pause(); a = null; } const c = C.chapters[i]; if (!c.audio) return;
   const t = lvl(i); a = new Audio(u(c.audio)); a.loop = true; a.muted = muted;
@@ -32,8 +36,8 @@ function eyes(i) {
     const box = $("#eyes");
     if (box.children.length < Math.round(lerp(E.maxAtOnce, t))) {
       const d = document.createElement("div"); d.className = "e";
-      d.style.cssText = `left:${Math.random() * 92}%;top:${Math.random() * 90}%;width:${lerp(E.size, t) * (.6 + Math.random() * .8)}px;--o:${lerp(E.opacity, t)}`;
-      d.innerHTML = E.images.length ? `<img src="${u(E.images[Math.floor(Math.random() * E.images.length)])}" alt="">` : EYE;
+      d.style.cssText = "left:" + Math.random() * 92 + "%;top:" + Math.random() * 90 + "%;width:" + lerp(E.size, t) * (.6 + Math.random() * .8) + "px;--o:" + lerp(E.opacity, t);
+      d.innerHTML = E.images.length ? '<img src="' + u(E.images[Math.floor(Math.random() * E.images.length)]) + '" alt="">' : EYE;
       box.append(d); setTimeout(() => d.classList.add("on"), 50);
       setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 900); }, lerp(E.lifeMs, t) * (.7 + Math.random() * .6));
     }
@@ -44,9 +48,10 @@ function eyes(i) {
 async function open(i) {
   P.current = i; save(); const c = C.chapters[i];
   app.style.setProperty("--creep", lvl(i));
-  $("#scene").innerHTML = c.art ? `<img src="${u(c.art)}" alt="">` : SCENE;
+  $("#scene").innerHTML = c.art ? '<img src="' + u(c.art) + '" alt="">' : SCENE;
   let h; try { h = await (await fetch(u(c.file))).text(); } catch (e) { h = "<p>This chapter could not be loaded.</p>"; }
-  $("#page").innerHTML = h + (i < N - 1 ? `<label class="cont"><input type="checkbox" id="cont"> Continue with the story?</label>` : `<p class="end">The end.</p>`) + `<i id="endmark"></i>`;
+  const end = i < N - 1 ? '<label class="cont"><input type="checkbox" id="cont"> Continue with the story?</label>' : '<p class="end">The end.</p>';
+  $("#page").innerHTML = h + end + '<i id="endmark"></i>';
   scrollTo(0, 0); nav(); sound(i); eyes(i);
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { if (!P.read.includes(i)) { P.read.push(i); save(); nav(); } o.disconnect(); } }).observe($("#endmark"));
   const k = $("#cont"); if (k) k.onchange = () => { if (!k.checked) return; P.unlocked = Math.max(P.unlocked, i + 1); P.current = i + 1; if (!P.read.includes(i)) P.read.push(i); save(); location.reload(); };
