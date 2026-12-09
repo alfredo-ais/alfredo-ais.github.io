@@ -1,10 +1,22 @@
 (() => {
 const S = CONFIG.secret; if (!S) return;
 const K = "ueh_secret", debug = /debug/.test(location.search);
+let curH = null;
 const get = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
 const set = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
 const prog = () => { try { return JSON.parse(localStorage.getItem("ueh_progress")) || {}; } catch (e) { return {}; } };
 const el = (tag, id, cls) => { const d = document.createElement(tag); if (id) d.id = id; if (cls) d.className = cls; return d; };
+function place(b, h) {
+  if (h.fit) {
+    const W = innerWidth, H = innerHeight, k = Math.max(W / h.fit[0], H / h.fit[1]);
+    const ox = (W - h.fit[0] * k) / 2, oy = (H - h.fit[1] * k) / 2;
+    b.style.left = (ox + h.x * k) + "px"; b.style.top = (oy + h.y * k) + "px";
+    b.style.width = (h.w * k) + "px"; b.style.height = (h.h * k) + "px";
+  } else {
+    b.style.left = h.x + "%"; b.style.top = h.y + "%"; b.style.width = h.w + "%"; b.style.height = h.h + "%";
+  }
+}
+addEventListener("resize", () => { const b = $(".hot"); if (b && curH) place(b, curH); });
 function showRoom(name) {
   const r = S.rooms[name]; if (!r) return;
   const box = $("#secret"); box.innerHTML = "";
@@ -29,13 +41,12 @@ function addMenu() {
   li.onclick = e => { e.stopPropagation(); openSecret(); }; ul.append(li);
 }
 function onPage() {
-  document.querySelectorAll(".hot").forEach(n => n.remove());
+  document.querySelectorAll(".hot").forEach(n => n.remove()); curH = null;
   const end = $("#endmark"), h = (S.hotspots || {})[prog().current]; if (!end || !h) return;
   const io = new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return; o.disconnect();
     const b = el("button", null, "hot" + (debug ? " dbg" : "")); b.tabIndex = -1; b.setAttribute("aria-hidden", "true");
-    b.style.cssText = "left:" + h.x + "%;top:" + h.y + "%;width:" + h.w + "%;height:" + h.h + "%";
-    b.onclick = openSecret; document.body.append(b);
+    curH = h; place(b, h); b.onclick = openSecret; document.body.append(b);
   }); io.observe(end);
 }
 const iv = setInterval(() => {
