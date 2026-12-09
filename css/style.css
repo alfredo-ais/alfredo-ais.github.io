@@ -39,4 +39,16 @@ main{padding:2rem;position:relative}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #erase{position:fixed;right:.8rem;bottom:.6rem;z-index:60;background:transparent;border:0;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;font-size:.85rem;opacity:.75;padding:.3rem;cursor:pointer}
 #erase:hover{opacity:1}
-
+/////////////////////////////////////////////////////////////////
+#secret{position:fixed;inset:0;z-index:80;background:#000}
+#secret img{width:100%;height:100%;object-fit:contain;display:block}
+#secret .arr{position:absolute;width:3.2rem;height:3.2rem;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);color:#fff;font-size:1.4rem;opacity:.8;cursor:pointer}
+#secret .arr:hover{opacity:1;transform:scale(1.1)}
+#secret .up{top:1rem;left:50%;margin-left:-1.6rem}
+#secret .down{bottom:1rem;left:50%;margin-left:-1.6rem}
+#secret .left{left:1rem;top:50%;margin-top:-1.6rem}
+#secret .right{right:1rem;top:50%;margin-top:-1.6rem}
+#secret .sx{position:absolute;top:.6rem;right:.8rem;background:transparent;border:0;color:#fff;font-size:1.3rem;opacity:.7;cursor:pointer}
+#secret .stxt{position:absolute;left:50%;bottom:1.5rem;transform:translateX(-50%);color:#fff;text-shadow:0 0 4px #000;max-width:80%;text-align:center}
+.hot{position:fixed;z-index:40;background:transparent;border:0;padding:0;cursor:pointer}
+.hot.dbg{outline:2px dashed red;background:rgba(255,0,0,.15)}
