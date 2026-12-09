@@ -21,7 +21,7 @@ const CONFIG = {
     }
   },
   chapters: [
-    { title: "Chapter 1", file: "chapters/chapter-1.html", art: "assets/eyebackground/backhill.jpg", audio: "assets/audio/chapter-1.mp3" },
+    { title: "Chapter 1", file: "chapters/chapter-1.html", art: "assets/eyebackground/backhillnew.jpg", audio: "assets/audio/chapter-1.mp3" },
     { title: "Chapter 2", file: "chapters/chapter-2.html", art: "assets/eyebackground/mallmed.jpg", audio: "assets/audio/chapter-2.mp3" },
     { title: "Chapter 3", file: "chapters/chapter-3.html", art: "assets/eyebackground/creepyhouse.jpg", audio: "assets/audio/chapter-3.mp3" }
   ]
