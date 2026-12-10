@@ -13,12 +13,10 @@ const CONFIG = {
     opacity: [0.15, 0.9],
     lifeMs: [1250, 3000]
   },
-  secret: {
-    hotspots: { 0: { x: 142, y: 362, w: 92, h: 60, fit: [680, 451] } },
-    start: "room1",
-    rooms: {
-      room1: { img: "assets/secret/secret1.png", exits: {}, text: "A bloodied sandal." }
-    }
+ secret: {
+    sayMs: 2600,
+    hotspots: { 0: { x: 142, y: 362, w: 92, h: 60, fit: [680, 451], say: ["A bloodied sandal."] } },
+    rooms: {}
   },
   chapters: [
     { title: "Chapter 1", file: "chapters/chapter-1.html", art: "assets/eyebackground/backhillnew.jpg", audio: "assets/audio/chapter-1.mp3" },
