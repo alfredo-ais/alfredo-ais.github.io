@@ -2,10 +2,11 @@
 const S = CONFIG.secret; if (!S) return;
 const K = "ueh_secret", debug = /debug/.test(location.search);
 let curH = null, talking = false;
-const get = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
+const get = () => { try { const o = JSON.parse(localStorage.getItem(K)) || {}; o.found = o.found || {}; return o; } catch (e) { return { found: {} }; } };
 const set = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
 const prog = () => { try { return JSON.parse(localStorage.getItem("ueh_progress")) || {}; } catch (e) { return {}; } };
 const el = (tag, id, cls) => { const d = document.createElement(tag); if (id) d.id = id; if (cls) d.className = cls; return d; };
+const allFound = () => { const k = Object.keys(S.hotspots || {}); return k.length > 0 && k.every(x => get().found[x]); };
 function place(b, h) {
   if (h.fit) {
     const W = innerWidth, H = innerHeight, k = Math.max(W / h.fit[0], H / h.fit[1]);
@@ -42,25 +43,34 @@ function showRoom(name) {
   x.onclick = () => { box.hidden = true; }; box.append(x);
 }
 function openSecret() {
-  const st = get(); st.found = true; set(st);
   let box = $("#secret"); if (!box) { box = el("div", "secret"); document.body.append(box); }
-  box.hidden = false; showRoom(S.start); addMenu();
+  box.hidden = false; showRoom(S.start);
 }
-function addMenu() {}
+function addBox() {
+  const nav = $("#nav"); if (!nav || !allFound() || $("#pw")) return;
+  const w = el("div", "pw"), i = el("input");
+  i.type = "text"; i.placeholder = "Leave a message…"; i.autocomplete = "off"; i.spellcheck = false; i.maxLength = 40; i.setAttribute("aria-label", "Message");
+  i.onkeydown = e => {
+    if (e.key !== "Enter") return;
+    const v = i.value.trim().replace(/\s+/g, " ").toUpperCase();
+    if (v === (S.phrase || "SAVE ME").toUpperCase()) { i.value = ""; i.blur(); openSecret(); }
+  };
+  w.append(i); nav.append(w);
 }
 function onPage() {
   document.querySelectorAll(".hot").forEach(n => n.remove()); curH = null;
-  const end = $("#endmark"), h = (S.hotspots || {})[prog().current]; if (!end || !h) return;
+  const cur = prog().current, end = $("#endmark"), h = (S.hotspots || {})[cur]; if (!end || !h) return;
   const io = new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return; o.disconnect();
     const b = el("button", null, "hot" + (debug ? " dbg" : "")); b.tabIndex = -1; b.setAttribute("aria-hidden", "true");
-    curH = h; place(b, h); b.onclick = () => { if (h.say) say(h.say); else openSecret(); }; document.body.append(b);
+    curH = h; place(b, h);
+    b.onclick = () => { const st = get(); st.found[cur] = 1; set(st); addBox(); if (h.say) say(h.say); };
+    document.body.append(b);
   }); io.observe(end);
 }
 const iv = setInterval(() => {
-  const pg = $("#page"), ul = $("#nav ul"); if (!pg || !ul) return; clearInterval(iv);
+  const pg = $("#page"), nav = $("#nav"); if (!pg || !nav) return; clearInterval(iv);
   new MutationObserver(onPage).observe(pg, { childList: true });
-  new MutationObserver(addMenu).observe(ul, { childList: true });
-  onPage(); addMenu();
+  onPage(); addBox();
 }, 300);
 })();
