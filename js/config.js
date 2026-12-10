@@ -30,7 +30,7 @@ const CONFIG = {
   },
   chapters: [
     { title: "Chapter 1", file: "chapters/chapter-1.html", art: "assets/eyebackground/backhillnew.jpg", audio: "assets/audio/chapter-1.mp3" },
-    { title: "Chapter 2", file: "chapters/chapter-2.html", art: "assets/art/hallway.jpg", pos: "50% 5%", dark: 0.1, audio: "assets/audio/chapter-2.mp3" },
-    { title: "Chapter 3", file: "chapters/chapter-3.html", art: "assets/art/house.jpg", dark: 0.15, audio: "assets/audio/chapter-3.mp3" }
+    { title: "Chapter 2", file: "chapters/chapter-2.html", art: "assets/eyebackground/hallway.jpg", pos: "50% 5%", dark: 0.1, audio: "assets/audio/chapter-2.mp3" },
+    { title: "Chapter 3", file: "chapters/chapter-3.html", art: "assets/eyebackground/house.jpg", dark: 0.15, audio: "assets/audio/chapter-3.mp3" }
   ]
 };
