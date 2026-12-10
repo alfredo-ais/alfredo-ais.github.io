@@ -18,8 +18,8 @@ const CONFIG = {
     phrase: "SAVE ME",
     hotspots: {
       0: { x: 142, y: 362, w: 92, h: 60, fit: [680, 451], say: ["A bloodied sandal."] },
-      1: { x: 410, y: 300, w: 40, h: 80, fit: [800, 500], say: ["Janiel Villacruel."] },
-      2: { x: 100, y: 200, w: 70, h: 70, fit: [800, 500], say: ["Finn Andrei Alvarado."] }
+       1: { x: 214, y: 12, w: 82, h: 40, fit: [512, 512], pos: [.5, .05], say: ["A vent."] },
+      2: { x: 600, y: 300, w: 100, h: 130, fit: [736, 552], say: ["Secret three."] }
     },
     start: "room1",
     rooms: {
