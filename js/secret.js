@@ -1,7 +1,7 @@
 (() => {
 const S = CONFIG.secret; if (!S) return;
 const K = "ueh_secret", debug = /debug/.test(location.search);
-let curH = null;
+let curH = null, talking = false;
 const get = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
 const set = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
 const prog = () => { try { return JSON.parse(localStorage.getItem("ueh_progress")) || {}; } catch (e) { return {}; } };
@@ -17,8 +17,19 @@ function place(b, h) {
   }
 }
 addEventListener("resize", () => { const b = $(".hot"); if (b && curH) place(b, curH); });
+function say(lines) {
+  if (talking) return; talking = true;
+  let box = $("#say"); if (!box) { box = el("div", "say"); document.body.append(box); }
+  const L = lines.slice(0, 2), ms = S.sayMs || 2600; let i = 0;
+  const next = () => {
+    if (i >= L.length) { setTimeout(() => { talking = false; }, 900); return; }
+    box.textContent = L[i++]; box.classList.add("on");
+    setTimeout(() => { box.classList.remove("on"); setTimeout(next, 900); }, ms);
+  };
+  next();
+}
 function showRoom(name) {
-  const r = S.rooms[name]; if (!r) return;
+  const r = (S.rooms || {})[name]; if (!r) return;
   const box = $("#secret"); box.innerHTML = "";
   const img = el("img"); img.src = u(r.img); img.alt = ""; box.append(img);
   const dirs = { up: "▲", down: "▼", left: "◀", right: "▶" };
@@ -46,7 +57,7 @@ function onPage() {
   const io = new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return; o.disconnect();
     const b = el("button", null, "hot" + (debug ? " dbg" : "")); b.tabIndex = -1; b.setAttribute("aria-hidden", "true");
-    curH = h; place(b, h); b.onclick = openSecret; document.body.append(b);
+    curH = h; place(b, h); b.onclick = () => { if (h.say) say(h.say); else openSecret(); }; document.body.append(b);
   }); io.observe(end);
 }
 const iv = setInterval(() => {
