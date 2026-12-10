@@ -1,5 +1,5 @@
 const CONFIG = {
-  v: 11,
+  v: 20,
   logo: "assets/logo/logo.png",
   flash: ["assets/flash/flash-1.png", "assets/flash/flash-2.png", "assets/flash/flash-3.png"],
   flashTotalMs: 60,
