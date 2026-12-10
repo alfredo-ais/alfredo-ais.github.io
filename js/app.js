@@ -47,8 +47,8 @@ function eyes(i) {
 }
 async function open(i) {
   P.current = i; save(); const c = C.chapters[i];
-  app.style.setProperty("--creep", lvl(i));
-  $("#scene").innerHTML = c.art ? '<img src="' + u(c.art) + '" alt="">' : SCENE;
+  app.style.setProperty("--creep", lvl(i)); app.style.setProperty("--dark", c.dark != null ? c.dark : lvl(i));
+$("#scene").innerHTML = c.art ? '<img src="' + u(c.art) + '" alt=""' + (c.pos ? ' style="object-position:' + c.pos + '"' : "") + '>' : SCENE;
   let h; try { h = await (await fetch(u(c.file))).text(); } catch (e) { h = "<p>This chapter could not be loaded.</p>"; }
   const end = i < N - 1 ? '<label class="cont"><input type="checkbox" id="cont"> Continue with the story?</label>' : '<p class="end">The end.</p>';
   $("#page").innerHTML = h + end + '<i id="endmark"></i>';
