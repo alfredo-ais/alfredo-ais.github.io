@@ -54,3 +54,6 @@ main{padding:2rem;position:relative}
 .hot.dbg{outline:2px dashed red;background:rgba(255,0,0,.15)}
 #say{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);z-index:70;max-width:80%;padding:.7rem 1.3rem;border-radius:.4rem;background:rgba(0,0,0,.6);color:#fff;font-size:1.15rem;text-align:center;opacity:0;transition:opacity .8s;pointer-events:none}
 #say.on{opacity:1}
+#app{--dark:0}
+#scene{filter:saturate(calc(1 - var(--dark)*.8)) sepia(calc(var(--dark)*.6)) brightness(calc(1 - var(--dark)*.65)) contrast(calc(1 + var(--dark)*.4))}
+#vig{background:radial-gradient(circle,transparent 30%,rgba(0,0,0,calc(var(--dark)*.95)) 100%)}
