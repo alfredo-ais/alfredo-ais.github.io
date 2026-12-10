@@ -52,3 +52,5 @@ main{padding:2rem;position:relative}
 #secret .stxt{position:absolute;left:50%;bottom:1.5rem;transform:translateX(-50%);color:#fff;text-shadow:0 0 4px #000;max-width:80%;text-align:center}
 .hot{position:fixed;z-index:40;background:transparent;border:0;padding:0;cursor:pointer}
 .hot.dbg{outline:2px dashed red;background:rgba(255,0,0,.15)}
+#say{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);z-index:70;max-width:80%;padding:.7rem 1.3rem;border-radius:.4rem;background:rgba(0,0,0,.6);color:#fff;font-size:1.15rem;text-align:center;text-shadow:0 0 4px #000;opacity:0;transition:opacity .8s;pointer-events:none}
+#say.on{opacity:1}
