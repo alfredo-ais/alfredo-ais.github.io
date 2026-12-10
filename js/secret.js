@@ -10,7 +10,7 @@ const allFound = () => { const k = Object.keys(S.hotspots || {}); return k.lengt
 function place(b, h) {
   if (h.fit) {
     const W = innerWidth, H = innerHeight, k = Math.max(W / h.fit[0], H / h.fit[1]);
-    const ox = (W - h.fit[0] * k) / 2, oy = (H - h.fit[1] * k) / 2;
+    const p = h.pos || [.5, .5], ox = (W - h.fit[0] * k) * p[0], oy = (H - h.fit[1] * k) * p[1];
     b.style.left = (ox + h.x * k) + "px"; b.style.top = (oy + h.y * k) + "px";
     b.style.width = (h.w * k) + "px"; b.style.height = (h.h * k) + "px";
   } else {
