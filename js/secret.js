@@ -46,10 +46,7 @@ function openSecret() {
   let box = $("#secret"); if (!box) { box = el("div", "secret"); document.body.append(box); }
   box.hidden = false; showRoom(S.start); addMenu();
 }
-function addMenu() {
-  const ul = $("#nav ul"); if (!ul || !get().found || ul.querySelector(".sec")) return;
-  const li = el("li", null, "sec"); li.textContent = "🗝 Secret";
-  li.onclick = e => { e.stopPropagation(); openSecret(); }; ul.append(li);
+function addMenu() {}
 }
 function onPage() {
   document.querySelectorAll(".hot").forEach(n => n.remove()); curH = null;
