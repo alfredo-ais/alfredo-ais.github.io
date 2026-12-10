@@ -13,10 +13,20 @@ const CONFIG = {
     opacity: [0.15, 0.9],
     lifeMs: [1250, 3000]
   },
- secret: {
+   secret: {
     sayMs: 2600,
-    hotspots: { 0: { x: 142, y: 362, w: 92, h: 60, fit: [680, 451], say: ["A bloodied sandal."] } },
-    rooms: {}
+    phrase: "SAVE ME",
+    hotspots: {
+      0: { x: 142, y: 362, w: 92, h: 60, fit: [680, 451], say: ["A bloodied sandal."] },
+      1: { x: 410, y: 300, w: 40, h: 80, fit: [800, 500], say: ["Janiel Villacruel."] },
+      2: { x: 100, y: 200, w: 70, h: 70, fit: [800, 500], say: ["Finn Andrei Alvarado."] }
+    },
+    start: "room1",
+    rooms: {
+      room1: { img: "assets/secret/room1.png", exits: { right: "room2" } },
+      room2: { img: "assets/secret/room2.png", exits: { left: "room1", down: "room3" } },
+      room3: { img: "assets/secret/room3.png", exits: { up: "room2" }, text: "" }
+    }
   },
   chapters: [
     { title: "Chapter 1", file: "chapters/chapter-1.html", art: "assets/eyebackground/backhillnew.jpg", audio: "assets/audio/chapter-1.mp3" },
