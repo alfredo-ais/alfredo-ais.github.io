@@ -176,6 +176,7 @@ function show(i) {
   deco(i);
   eyes(i);
   watchers(i);
+  music(i);
 }
 const FIG =
   '<svg viewBox="0 0 40 120"><ellipse cx="20" cy="14" rx="9" ry="11" fill="#030303"/><path d="M8 28L32 28L28 118L12 118Z" fill="#030303"/><path d="M8 28L2 85M32 28L38 85" stroke="#030303" stroke-width="3"/><circle cx="16.5" cy="13" r="1.7" fill="#eef"/><circle cx="23.5" cy="13" r="1.7" fill="#eef"/></svg>';
