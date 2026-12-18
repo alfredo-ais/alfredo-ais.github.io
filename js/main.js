@@ -140,11 +140,15 @@ $("#snd").onclick = () => {
   if (soundOn) bgm.play().catch(() => {});
   else bgm.pause();
 };
+const FOGC = ["#d5dcd2", "#c2cfc0", "#98ab9a", "#7b947f", "#6a3333"],
+  LAMP = [0, 0, 0.3, 0.5, 0.7];
 function show(i) {
   const r = document.documentElement.style;
   r.setProperty("--creep", i / (N - 1));
   r.setProperty("--dark", DARK[i]);
   r.setProperty("--static", STATIC[i]);
+  r.setProperty("--fogc", FOGC[i]);
+  r.setProperty("--lamp", LAMP[i]);
   r.setProperty("--cbg", CARD[i][0]);
   r.setProperty("--cfg", CARD[i][1]);
   $("#bd").style.backgroundImage = "url(" + IMG[i] + ")";
@@ -266,6 +270,8 @@ function eyeField() {
 }
 function secret() {
   const r = document.documentElement.style;
+  r.setProperty("--fogc", "#8c1a1a");
+  r.setProperty("--lamp", 0.9);
   r.setProperty("--creep", 1);
   r.setProperty("--dark", 0.2);
   r.setProperty("--static", 1);
@@ -300,18 +306,37 @@ $("#nav ul").onclick = (e) => {
   const l = e.target.closest("li");
   if (l) show(+l.dataset.i);
 };
-show(0);
-$("#erase").onclick = () => {
-  clearTimeout(timer);
-  clearTimeout(wt);
-  clearTimeout(bt);
-  clearInterval(window.ef);
-  clearInterval(fkTimer);
-  if (ac) ac.close();
-  try {
-    localStorage.clear();
-  } catch (e) {}
-  document.documentElement.style.setProperty("--static", 0);
+let mx = 50, my = 50, tx = 50, ty = 50;
+addEventListener("pointermove", (e) => {
+  tx = (e.clientX / innerWidth) * 100;
+  ty = (e.clientY / innerHeight) * 100;
+});
+(function lamp() {
+  const v = $("#vig");
+  if (!v) return;
+  mx += (tx - mx) * 0.06;
+  my += (ty - my) * 0.06;
+  v.style.setProperty("--mx", mx + "%");
+  v.style.setProperty("--my", my + "%");
+  requestAnimationFrame(lamp);
+})();
+  if (!e.target.closest("#erase")) return;
+  const t = (f) => {
+    try {
+      f();
+    } catch (_) {}
+  };
+  t(() => {
+    for (let k = setTimeout(() => {}, 0); k > 0; k--) {
+      clearTimeout(k);
+      clearInterval(k);
+    }
+  });
+  t(() => ac.close());
+  t(() => bgm.pause());
+  t(() => document.querySelectorAll("audio").forEach((a) => a.pause()));
+  t(() => localStorage.clear());
+  t(() => document.documentElement.style.setProperty("--static", 0));
   document.body.className = "";
   document.body.innerHTML = "";
-};
+});
