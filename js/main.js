@@ -51,6 +51,18 @@ const DEC = [
     Q(80, 92, -12),
   ],
 ];
+// Turns the pasted story text into paragraphs (an empty line starts a new one)
+function esc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function paras(t) {
+  return String(t)
+    .split(/\n\s*\n/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => "<p>" + esc(x).replace(/\n/g, "<br>") + "</p>")
+    .join("");
+}
 function deco(i) {
   $("#frame").dataset.l = i;
   $("#decor").innerHTML = DEC[i]
@@ -153,13 +165,11 @@ function show(i) {
   r.setProperty("--cfg", CARD[i][1]);
   $("#bd").style.backgroundImage = "url(" + IMG[i] + ")";
   $("#pic").src = IMG[i];
-  const p =
-    "<p>[Placeholder diary entry. Replace this with the real text, so you can see the drawing follow you as you scroll.]</p>";
   $("#txt").innerHTML =
-    "<h1>Chapter " +
-    (i + 1) +
+    "<h1>" +
+    esc(TITLE[i]) +
     "</h1>" +
-    p.repeat(7) +
+    paras(TEXT[i]) +
     (i < N - 1
       ? '<label class="cont"><input type="checkbox"> Continue with the story?</label>'
       : "<p>The end.</p>");
@@ -280,7 +290,8 @@ function secret() {
   $("#bd").style.backgroundImage = "url(" + SECRET_IMG + ")";
   $("#pic").src = SECRET_IMG;
   $("#txt").innerHTML =
-    '<h1>???</h1><p>[Hidden chapter placeholder. In the real site this is its own file with its own text and picture, and it never appears in the chapters list.]</p><p><a href="#" id="bk" style="color:inherit">← Back to the story</a></p>';
+    "<h1>" + esc(SECRET_TITLE) + "</h1>" + paras(SECRET_TEXT) +
+    '<p><a href="#" id="bk" style="color:inherit">← Back to the story</a></p>';
   $("#bk").onclick = (e) => {
     e.preventDefault();
     show(0);
