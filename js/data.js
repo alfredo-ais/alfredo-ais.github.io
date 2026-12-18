@@ -7,7 +7,7 @@ const IMG = [
   ],
   EYE = "assets/background/eye.png",
   CASS = "assets/background/watcherv1.jpg",
-    SECRET_IMG = "assets/backgound/secret.jpg",
+  SECRET_IMG = "assets/backgound/secret.jpg",
   STATIC = [0, 0, 0.05, 0.2, 0.55],
   N = 5,
   DARK = [0, 0.04, 0.08, 0.14, 0.2],
