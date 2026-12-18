@@ -7,7 +7,7 @@ const IMG = [
   ],
   EYE = "assets/background/eye.png",
   CASS = "assets/background/watcherv1.jpg",
-  SECRET_IMG = "assets/backgound/secret.jpg",
+  SECRET_IMG = "assets/background/secret.jpg",
   STATIC = [0, 0, 0.05, 0.2, 0.55],
   N = 5,
   DARK = [0, 0.04, 0.08, 0.14, 0.2],
@@ -27,5 +27,5 @@ const MUSIC = [
   "assets/audio/chapter-1.mp3",
   "assets/audio/chapter-2.mp3",
   "assets/audio/chapter-3.mp3",
-  //"assets/audio/secret.mp3",
+  "assets/audio/save-them-creepy.mp3",
 ];
