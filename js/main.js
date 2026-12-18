@@ -302,12 +302,16 @@ $("#nav ul").onclick = (e) => {
 };
 show(0);
 $("#erase").onclick = () => {
-  if (!confirm("Erase your saved progress and start over?")) return;
+  clearTimeout(timer);
+  clearTimeout(wt);
+  clearTimeout(bt);
+  clearInterval(window.ef);
+  clearInterval(fkTimer);
+  if (ac) ac.close();
   try {
     localStorage.clear();
   } catch (e) {}
-  soundOn = false;
-  if (ac) ac.suspend();
-  $("#snd").textContent = "🔇";
-  show(0);
+  document.documentElement.style.setProperty("--static", 0);
+  document.body.className = "";
+  document.body.innerHTML = "";
 };
