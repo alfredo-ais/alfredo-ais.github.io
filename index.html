@@ -1,10 +1,53 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Under His Eyes</title><link rel="stylesheet" href="css/style.css?v=20"><style>[hidden]{display:none!important}</style></head><body>
-<div id="gate"><div class="box">
-<p class="warn">Warning: This site contains flashing images, sound, and disturbing themes. Please proceed with care.</p>
-<p>Sound<br><small>Recommended for the full experience.</small></p><div class="row" data-g="sound"><button data-v="on">Sound on (recommended)</button><button data-v="off">Sound off</button></div>
-<p>Camera and microphone<br><small>Allowing these is suggested for a better experience. Used only in your browser. Nothing is recorded or sent.</small></p>
-<div class="row" data-g="media"><button data-v="allow">Allow (recommended)</button><button data-v="skip">Continue without</button></div>
-<button id="enter" disabled>Enter</button></div></div>
-<div id="intro" hidden><img id="logo" alt="LOOK!"><img id="flash" alt=""></div>
-<div id="app" hidden></div>
-<script src="js/config.js?v=20"></script><script src="js/main.js?v=20"></script><script src="js/secret.js?v=20"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Under His Eyes</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="bd"></div>
+    <div id="fog1" class="fog"></div>
+    <div id="fog2" class="fog"></div>
+    <div id="grain"></div>
+    <div id="vig"></div>
+    <div id="watch"></div>
+    <div id="eyes"></div>
+    <div id="stage">
+      <div id="fig">
+        <div id="frame">
+          <img id="pic" alt="Crayon illustration for the chapter" /><span
+            id="decor"
+          ></span>
+        </div>
+      </div>
+      <article id="txt"></article>
+    </div>
+    <div id="tools">
+      <div id="chap">
+        <button aria-label="Chapters">📖</button>
+        <nav id="nav">
+          <ul></ul>
+          <input
+            id="pw"
+            placeholder="Leave a message…"
+            autocomplete="off"
+            maxlength="40"
+            aria-label="Message"
+          />
+        </nav>
+      </div>
+      <button aria-label="Sound">🔊</button>
+    </div>
+    <div id="note">
+      Prototype: every chapter is unlocked so you can compare. Scroll: the
+      drawing follows you.
+    </div>
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
