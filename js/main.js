@@ -215,7 +215,7 @@ function watchers(i) {
   };
   wt = setTimeout(go, 2500);
 }
-setInterval(() => {
+const fkTimer = setInterval(() => {
   if (
     +$("#frame").dataset.l < 2 ||
     matchMedia("(prefers-reduced-motion: reduce)").matches
