@@ -19,3 +19,11 @@ const IMG = [
   $ = (s) => document.querySelector(s),
   L = (r, t) => r[0] + (r[1] - r[0]) * t;
 let timer;
+const MUSIC = [
+  "assets/audio/chapter-4 (2).mp3",
+  "assets/audio/chapter-5 (2).mp3",
+  "assets/audio/chapter-1.mp3",
+  "assets/audio/chapter-2.mp3",
+  "assets/audio/chapter-3.mp3",
+  //"assets/audio/secret.mp3",
+];
