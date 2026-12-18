@@ -301,3 +301,13 @@ $("#nav ul").onclick = (e) => {
   if (l) show(+l.dataset.i);
 };
 show(0);
+$("#erase").onclick = () => {
+  if (!confirm("Erase your saved progress and start over?")) return;
+  try {
+    localStorage.clear();
+  } catch (e) {}
+  soundOn = false;
+  if (ac) ac.suspend();
+  $("#snd").textContent = "🔇";
+  show(0);
+};
