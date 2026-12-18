@@ -7,6 +7,8 @@ const IMG = [
   ],
   EYE = "assets/background/eye.png",
   CASS = "assets/background/watcher.jpg",
+    SECRET_IMG = "assets/images/secret.jpg",
+  STATIC = [0, 0, 0.05, 0.2, 0.55],
   N = 5,
   DARK = [0, 0.04, 0.08, 0.14, 0.2],
   CARD = [
