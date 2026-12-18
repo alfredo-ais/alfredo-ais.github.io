@@ -156,6 +156,7 @@ const FOGC = ["#d5dcd2", "#c2cfc0", "#98ab9a", "#7b947f", "#6a3333"],
   LAMP = [0, 0, 0.3, 0.5, 0.7];
 function show(i) {
   document.body.classList.remove("sec");
+  music(5);
   const r = document.documentElement.style;
   r.setProperty("--creep", i / (N - 1));
   r.setProperty("--dark", DARK[i]);
