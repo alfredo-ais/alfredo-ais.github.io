@@ -422,5 +422,205 @@
   })();
 </script>
 <!-- ===================== END OF ERASE MY DATA ===================== -->
+    <style>
+  #gate {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #000;
+    color: #eee;
+    text-align: center;
+  }
+  #gate .box {
+    max-width: 30rem;
+  }
+  #gate .warn {
+    color: #f4b6d2;
+    border: 1px solid #f4b6d2;
+    padding: 0.8rem;
+    border-radius: 0.4rem;
+  }
+  #gate small {
+    color: #e6e1e1;
+  }
+  #gate .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-bottom: 1.4rem;
+  }
+  #gate button {
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid #666;
+    border-radius: 0.4rem;
+    background: #111;
+    color: #eee;
+    font: inherit;
+    cursor: pointer;
+  }
+  #gate button.on {
+    background: #f4b6d2;
+    color: #000;
+    border-color: #f4b6d2;
+  }
+  #gate button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  #gate #enter:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 119;
+    display: grid;
+    place-items: center;
+    background: #000;
+    transition: opacity 1s;
+  }
+  #intro.out {
+    opacity: 0;
+  }
+  #intro #logo {
+    max-width: 60vw;
+    max-height: 60vh;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+  #intro #logo.show {
+    opacity: 1;
+  }
+  #intro #flash {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    filter: saturate(0.75) brightness(0.85);
+  }
+  html.gated,
+  html.gated body {
+    overflow: hidden;
+  }
+</style>
+<script>
+  (() => {
+    // ---------- things you can change ----------
+    const INTRO = {
+      logo: "assets/logo/logo.png",
+      flash: [
+        "assets/flash/flash-1.png",
+        "assets/flash/flash-2.png",
+        "assets/flash/flash-3.png",
+      ],
+      logoMs: 2200, // how long the logo stays (1000 = 1 second)
+      flashTotalMs: 60, // how long all the flash pictures take together
+      warning:
+        "Warning: This site contains flashing images, sound, and disturbing themes. Please proceed with care.",
+    };
+    // -------------------------------------------
+
+    const q = (s) => document.querySelector(s);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const KEY = "ueh_gate";
+
+    // the secret part plays its own song (track 6 in your music list)
+    const realSecret = window.secret;
+    if (typeof realSecret === "function") {
+      window.secret = () => {
+        realSecret();
+        try {
+          music(5);
+        } catch (_) {}
+      };
+    }
+
+    // already entered in this tab: no warning, no intro
+    let seen = null;
+    try {
+      seen = sessionStorage.getItem(KEY);
+    } catch (_) {}
+    if (seen) return;
+
+    document.documentElement.classList.add("gated");
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div id="gate" role="dialog" aria-modal="true" aria-label="Before you enter"><div class="box">' +
+        '<p class="warn"></p>' +
+        "<p>Sound<br><small>Recommended for the full experience.</small></p>" +
+        '<div class="row">' +
+        '<button type="button" data-v="on">Sound on (recommended)</button>' +
+        '<button type="button" data-v="off">Sound off</button>' +
+        "</div>" +
+        '<button type="button" id="enter" disabled>Enter</button>' +
+        "</div></div>" +
+        '<div id="intro" hidden><img id="logo" alt="LOOK!"><img id="flash" alt=""></div>',
+    );
+    q("#gate .warn").textContent = INTRO.warning;
+
+    let sound = null;
+    document.querySelectorAll("#gate .row button").forEach((b) => {
+      b.onclick = () => {
+        sound = b.dataset.v;
+        document
+          .querySelectorAll("#gate .row button")
+          .forEach((x) => x.classList.toggle("on", x === b));
+        q("#enter").disabled = false;
+      };
+    });
+
+    q("#enter").onclick = async () => {
+      try {
+        sessionStorage.setItem(KEY, sound);
+      } catch (_) {}
+      // switch the story's own sound button to match the choice
+      const snd = q("#snd");
+      if (snd && (snd.textContent.trim() === "\uD83D\uDD0A") !== (sound === "on"))
+        snd.click();
+      q("#gate").remove();
+      const intro = q("#intro"),
+        logo = q("#logo"),
+        fl = q("#flash");
+      intro.hidden = false;
+      // load the pictures first so the flashes are not blank
+      await Promise.all(
+        [INTRO.logo, ...INTRO.flash].map((s) => {
+          const i = new Image();
+          i.src = s;
+          return i.decode().catch(() => {});
+        }),
+      );
+      logo.src = INTRO.logo;
+      requestAnimationFrame(() => logo.classList.add("show"));
+      await wait(INTRO.logoMs);
+      logo.classList.remove("show");
+      await wait(900);
+      // readers who turned off motion on their device skip the flashes
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const per = INTRO.flashTotalMs / INTRO.flash.length;
+        for (const s of INTRO.flash) {
+          fl.src = s;
+          fl.style.opacity = 1;
+          await wait(per);
+        }
+        fl.style.opacity = 0;
+      }
+      scrollTo(0, 0);
+      document.documentElement.classList.remove("gated");
+      intro.classList.add("out");
+      setTimeout(() => intro.remove(), 1000);
+    };
+  })();
+</script>
+<!-- ===================== END OF INTRO + FLASHES ===================== -->
   </body>
 </html>
