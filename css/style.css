@@ -7,11 +7,13 @@
 * {
   box-sizing: border-box;
 }
+html {
+  overflow-x: hidden;
+}
 html,
 body {
   margin: 0;
   background: #000;
-  overflow-x: hidden;
   font-family:
     "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
 }
