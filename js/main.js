@@ -320,6 +320,7 @@ addEventListener("pointermove", (e) => {
   v.style.setProperty("--my", my + "%");
   requestAnimationFrame(lamp);
 })();
+addEventListener("click", (e) => {
   if (!e.target.closest("#erase")) return;
   const t = (f) => {
     try {
@@ -340,3 +341,5 @@ addEventListener("pointermove", (e) => {
   document.body.className = "";
   document.body.innerHTML = "";
 });
+
+show(0);
