@@ -121,6 +121,24 @@ function eyes(i) {
   };
   timer = setTimeout(go, 1200);
 }
+const bgm = new Audio();
+bgm.loop = true;
+bgm.volume = 0.5;
+let soundOn = false;
+
+function music(i) {
+  const src = MUSIC[i];
+  if (!src) return;
+  if (!bgm.src.endsWith(src)) bgm.src = src;
+  if (soundOn) bgm.play().catch(() => {});
+}
+
+$("#snd").onclick = () => {
+  soundOn = !soundOn;
+  $("#snd").textContent = soundOn ? "🔊" : "🔇";
+  if (soundOn) bgm.play().catch(() => {});
+  else bgm.pause();
+};
 function show(i) {
   const r = document.documentElement.style;
   r.setProperty("--creep", i / (N - 1));
