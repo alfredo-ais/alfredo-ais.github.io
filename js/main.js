@@ -1,33 +1,281 @@
-// Gate + intro only. The rest of the site (js/app.js, chapters, art, audio) loads after the reader decides.
-const $ = s => document.querySelector(s), ch = {}, u = p => p + "?v=" + CONFIG.v, wait = ms => new Promise(r => setTimeout(r, ms));
-const loadApp = cb => { const s = document.createElement("script"); s.src = u("js/app.js"); s.onload = cb; document.body.append(s); };
-let saved = null; try { saved = JSON.parse(sessionStorage.getItem("ueh_gate")); } catch (e) {}
-
-if (saved && saved.sound && saved.media) {
-  // Same tab session (e.g. after "Continue"): no prompts, no intro.
-  Object.assign(ch, saved); $("#gate").remove(); $("#intro").remove(); loadApp();
-} else {
-  document.querySelectorAll("#gate .row button").forEach(b => b.onclick = async () => {
-    const g = b.parentNode.dataset.g, v = b.dataset.v;
-    b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    if (g === "media" && v === "allow") {
-      delete ch.media; $("#enter").disabled = true;
-      try { (await navigator.mediaDevices.getUserMedia({ video: true, audio: true })).getTracks().forEach(t => t.stop()); } catch (e) {} // denied also counts as a decision
-    }
-    ch[g] = v; $("#enter").disabled = !(ch.sound && ch.media);
-  });
-  $("#enter").onclick = async () => {
-    try { sessionStorage.setItem("ueh_gate", JSON.stringify(ch)); } catch (e) {}
-    $("#gate").remove(); $("#intro").hidden = false;
-    await Promise.all([CONFIG.logo, ...CONFIG.flash].map(s => { const i = new Image(); i.src = u(s); return i.decode().catch(() => {}); }));
-    const logo = $("#logo"), fl = $("#flash"); logo.src = u(CONFIG.logo);
-    requestAnimationFrame(() => logo.classList.add("show")); await wait(CONFIG.logoMs);
-    logo.classList.remove("show"); await wait(900);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const per = CONFIG.flashTotalMs / CONFIG.flash.length;
-      for (const s of CONFIG.flash) { fl.src = u(s); fl.style.opacity = 1; await wait(per); }
-      fl.style.opacity = 0;
-    }
-    loadApp(() => { $("#intro").classList.add("out"); setTimeout(() => $("#intro").remove(), 1000); });
-  };
+const T = (l, t, r, w) => ["tp", l, t, r, w || 5.5],
+  S = (c, l, t, r) => ["st", l, t, r, c],
+  E = (l, t, r, w) => ["ey", l, t, r, w || 2.2],
+  Q = (l, t, r) => ["sq", l, t, r];
+const DEC = [
+  [
+    T(-5, -3, -35),
+    T(88, -3, 32),
+    S("⭐", -9, 35, -10),
+    S("🌼", 98, 60, 12),
+    S("💖", 94, 92, 8),
+  ],
+  [
+    T(-5, -3, -42),
+    T(88, -3, 38),
+    S("⭐", -9, 35, -14),
+    S("🌼", 98, 60, 18),
+    Q(70, 96, -4),
+  ],
+  [
+    T(-6, -3, -50),
+    T(89, -4, 46),
+    T(35, 99, 4, 7),
+    S("🌙", -10, 40, -8),
+    S("✖", 98, 58, 14),
+    Q(-4, 70, 80),
+  ],
+  [
+    T(-12, 12, -62, 9),
+    T(92, 70, 42, 8),
+    T(-5, -4, -45),
+    E(-9, 30, -8),
+    E(99, 45, 10),
+    E(96, 86, 0, 1.6),
+    Q(-6, 60, 70),
+    Q(72, -6, 6),
+  ],
+  [
+    T(-14, 10, -66, 11),
+    T(94, 18, 60, 10),
+    T(2, 94, -14, 12),
+    T(62, 98, 12, 9),
+    E(-10, 25, -8, 2.8),
+    E(99, 40, 10, 2.4),
+    E(-8, 75, 6, 2),
+    E(97, 80, -6, 3),
+    E(45, -9, 4, 1.8),
+    E(70, 104, 0, 2.2),
+    Q(-6, 55, 70),
+    Q(70, -7, 5),
+    Q(80, 92, -12),
+  ],
+];
+function deco(i) {
+  $("#frame").dataset.l = i;
+  $("#decor").innerHTML = DEC[i]
+    .map((d) => {
+      const p =
+        "left:" +
+        d[1] +
+        "%;top:" +
+        d[2] +
+        "%;transform:rotate(" +
+        d[3] +
+        "deg);";
+      if (d[0] == "tp")
+        return '<i class="dc tp" style="' + p + "width:" + d[4] + 'rem"></i>';
+      if (d[0] == "st")
+        return (
+          '<i class="dc st" style="' + p + 'font-style:normal">' + d[4] + "</i>"
+        );
+      if (d[0] == "ey")
+        return (
+          '<i class="dc ey" style="' +
+          p +
+          "width:" +
+          d[4] +
+          'rem"><img src="' +
+          EYE +
+          '" alt=""></i>'
+        );
+      return (
+        '<svg class="dc sq" style="' +
+        p +
+        '" viewBox="0 0 100 40"><path d="M2 30 Q15 0 28 28 T55 26 T80 14 T98 30"/></svg>'
+      );
+    })
+    .join("");
 }
+function eyes(i) {
+  clearTimeout(timer);
+  $("#eyes").innerHTML = "";
+  const t = i / (N - 1);
+  if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const go = () => {
+    const b = $("#eyes");
+    if (b.children.length < Math.round(L([1, 7], t))) {
+      const d = document.createElement("div");
+      d.className = "e";
+      d.style.cssText =
+        "left:" +
+        Math.random() * 92 +
+        "%;top:" +
+        Math.random() * 90 +
+        "%;width:" +
+        L([40, 150], t) * (0.6 + Math.random() * 0.8) +
+        "px;--o:" +
+        L([0.15, 0.9], t);
+      d.innerHTML = '<img src="' + EYE + '" alt="">';
+      b.append(d);
+      setTimeout(() => d.classList.add("on"), 50);
+      setTimeout(
+        () => {
+          d.classList.remove("on");
+          setTimeout(() => d.remove(), 900);
+        },
+        L([2500, 6000], t) * (0.7 + Math.random() * 0.6),
+      );
+    }
+    timer = setTimeout(go, L([7000, 1500], t) * (0.6 + Math.random() * 0.8));
+  };
+  timer = setTimeout(go, 1200);
+}
+function show(i) {
+  const r = document.documentElement.style;
+  r.setProperty("--creep", i / (N - 1));
+  r.setProperty("--dark", DARK[i]);
+  r.setProperty("--cbg", CARD[i][0]);
+  r.setProperty("--cfg", CARD[i][1]);
+  $("#bd").style.backgroundImage = "url(" + IMG[i] + ")";
+  $("#pic").src = IMG[i];
+  const p =
+    "<p>[Placeholder diary entry. Replace this with the real text, so you can see the drawing follow you as you scroll.]</p>";
+  $("#txt").innerHTML =
+    "<h1>Chapter " +
+    (i + 1) +
+    "</h1>" +
+    p.repeat(7) +
+    (i < N - 1
+      ? '<label class="cont"><input type="checkbox"> Continue with the story?</label>'
+      : "<p>The end.</p>");
+  const c = $("#txt input");
+  if (c) c.onchange = () => show(i + 1);
+  scrollTo(0, 0);
+  $("#nav ul").innerHTML = IMG.map(
+    (_, k) =>
+      '<li class="' +
+      (k === i ? "cur" : "") +
+      '" data-i="' +
+      k +
+      '">' +
+      (k < i ? "✔" : "🙂") +
+      " Chapter " +
+      (k + 1) +
+      "</li>",
+  ).join("");
+  clearInterval(window.ef);
+  deco(i);
+  eyes(i);
+  watchers(i);
+}
+const FIG =
+  '<svg viewBox="0 0 40 120"><ellipse cx="20" cy="14" rx="9" ry="11" fill="#030303"/><path d="M8 28L32 28L28 118L12 118Z" fill="#030303"/><path d="M8 28L2 85M32 28L38 85" stroke="#030303" stroke-width="3"/><circle cx="16.5" cy="13" r="1.7" fill="#eef"/><circle cx="23.5" cy="13" r="1.7" fill="#eef"/></svg>';
+let wt;
+function watchers(i) {
+  clearTimeout(wt);
+  $("#watch").innerHTML = "";
+  if (i < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const n = i - 1;
+  const go = () => {
+    const b = $("#watch");
+    if (b.children.length < n) {
+      const d = document.createElement("div");
+      d.className = "w";
+      d.style.cssText =
+        "left:" +
+        (Math.random() < 0.5 ? Math.random() * 10 : 78 + Math.random() * 10) +
+        "%;top:" +
+        (5 + Math.random() * 40) +
+        "%;bottom:auto;height:42vh;--o:" +
+        (0.35 + i * 0.1);
+      d.innerHTML = '<img src="' + CASS + '" alt="">';
+      b.append(d);
+      setTimeout(() => d.classList.add("on"), 50);
+      setTimeout(
+        () => {
+          d.classList.remove("on");
+          setTimeout(() => d.remove(), 2600);
+        },
+        4000 + Math.random() * 4000,
+      );
+    }
+    wt = setTimeout(go, 5000 + Math.random() * 5000);
+  };
+  wt = setTimeout(go, 2500);
+}
+setInterval(() => {
+  if (
+    +$("#frame").dataset.l < 2 ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  if (Math.random() < 0.25) {
+    document.body.classList.add("fk");
+    setTimeout(
+      () => document.body.classList.remove("fk"),
+      90 + Math.random() * 120,
+    );
+  }
+}, 2500);
+function eyeField() {
+  const b = $("#eyes");
+  b.innerHTML = "";
+  const mk = () => {
+    const d = document.createElement("div");
+    d.className = "e";
+    d.style.cssText =
+      "left:" +
+      Math.random() * 94 +
+      "%;top:" +
+      Math.random() * 94 +
+      "%;width:" +
+      (30 + Math.random() * 120) +
+      "px;--o:" +
+      (0.4 + Math.random() * 0.5);
+    d.innerHTML = '<img src="' + EYE + '" alt="">';
+    return d;
+  };
+  for (let i = 0; i < 46; i++) {
+    const d = mk();
+    b.append(d);
+    setTimeout(() => d.classList.add("on"), Math.random() * 1500);
+  }
+  clearInterval(window.ef);
+  window.ef = setInterval(() => {
+    if (!b.children.length) return clearInterval(window.ef);
+    const d = b.children[Math.floor(Math.random() * b.children.length)];
+    d.classList.remove("on");
+    setTimeout(() => {
+      d.style.left = Math.random() * 94 + "%";
+      d.style.top = Math.random() * 94 + "%";
+      d.classList.add("on");
+    }, 900);
+  }, 350);
+}
+function secret() {
+  const r = document.documentElement.style;
+  r.setProperty("--creep", 1);
+  r.setProperty("--dark", 0.2);
+  r.setProperty("--cbg", CARD[4][0]);
+  r.setProperty("--cfg", CARD[4][1]);
+  $("#bd").style.backgroundImage = "url(" + IMG[4] + ")";
+  $("#pic").src = IMG[4];
+  $("#txt").innerHTML =
+    '<h1>???</h1><p>[Hidden chapter placeholder. In the real site this is its own file with its own text and picture, and it never appears in the chapters list.]</p><p><a href="#" id="bk" style="color:inherit">← Back to the story</a></p>';
+  $("#bk").onclick = (e) => {
+    e.preventDefault();
+    show(0);
+  };
+  deco(4);
+  clearTimeout(timer);
+  clearTimeout(wt);
+  $("#watch").innerHTML = "";
+  eyeField();
+  scrollTo(0, 0);
+}
+$("#pw").onkeydown = (e) => {
+  if (
+    e.key === "Enter" &&
+    $("#pw").value.trim().replace(/\s+/g, " ").toUpperCase() === "SAVE ME"
+  ) {
+    $("#pw").value = "";
+    $("#pw").blur();
+    secret();
+  }
+};
+$("#nav ul").onclick = (e) => {
+  const l = e.target.closest("li");
+  if (l) show(+l.dataset.i);
+};
+show(0);
