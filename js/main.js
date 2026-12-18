@@ -155,6 +155,7 @@ $("#snd").onclick = () => {
 const FOGC = ["#d5dcd2", "#c2cfc0", "#98ab9a", "#7b947f", "#6a3333"],
   LAMP = [0, 0, 0.3, 0.5, 0.7];
 function show(i) {
+  document.body.classList.remove("sec");
   const r = document.documentElement.style;
   r.setProperty("--creep", i / (N - 1));
   r.setProperty("--dark", DARK[i]);
@@ -278,29 +279,31 @@ function eyeField() {
     }, 900);
   }, 350);
 }
+// Hidden chapter: only the full picture, nothing else on screen
 function secret() {
-  const r = document.documentElement.style;
-  r.setProperty("--fogc", "#8c1a1a");
-  r.setProperty("--lamp", 0.9);
-  r.setProperty("--creep", 1);
-  r.setProperty("--dark", 0.2);
-  r.setProperty("--static", 1);
-  r.setProperty("--cbg", CARD[4][0]);
-  r.setProperty("--cfg", CARD[4][1]);
+  if (!$("#secStyle")) {
+    const st = document.createElement("style");
+    st.id = "secStyle";
+    st.textContent =
+      "body.sec .fog,body.sec #grain,body.sec #vig,body.sec #pulse,body.sec #watch,body.sec #eyes,body.sec #fig,body.sec #erase,body.sec::before,body.sec::after{display:none!important}" +
+      "body.sec #bd{inset:0!important;filter:none!important;animation:none!important;transform:none!important;background-color:#000;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}" +
+      "body.sec #txt{position:fixed!important;left:.8rem;bottom:.6rem;top:auto;right:auto;width:auto!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;z-index:60;font:12px system-ui}" +
+      "body.sec #txt::before,body.sec #txt::after{display:none!important}" +
+      "body.sec #txt a{color:#fff!important;opacity:.5;text-decoration:none;text-shadow:0 0 3px #000}" +
+      "body.sec #txt a:hover{opacity:1}";
+    document.head.appendChild(st);
+  }
+  document.body.classList.add("sec");
   $("#bd").style.backgroundImage = "url(" + SECRET_IMG + ")";
-  $("#pic").src = SECRET_IMG;
-  $("#txt").innerHTML =
-    "<h1>" + esc(SECRET_TITLE) + "</h1>" + paras(SECRET_TEXT) +
-    '<p><a href="#" id="bk" style="color:inherit">← Back to the story</a></p>';
+  $("#txt").innerHTML = '<a href="#" id="bk">\u2190 Back to the story</a>';
   $("#bk").onclick = (e) => {
     e.preventDefault();
     show(0);
   };
-  deco(4);
   clearTimeout(timer);
   clearTimeout(wt);
   $("#watch").innerHTML = "";
-  eyeField();
+  $("#eyes").innerHTML = "";
   scrollTo(0, 0);
 }
 $("#pw").onkeydown = (e) => {
