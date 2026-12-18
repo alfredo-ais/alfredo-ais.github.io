@@ -133,7 +133,7 @@ function music(i) {
   if (soundOn) bgm.play().catch(() => {});
 }
 
-$("#snd").onclick = () => {
+if ($("#snd")) $("#snd").onclick = () => {
   soundOn = !soundOn;
   $("#snd").textContent = soundOn ? "🔊" : "🔇";
   if (soundOn) bgm.play().catch(() => {});
