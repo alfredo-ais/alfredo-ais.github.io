@@ -90,8 +90,9 @@ function deco(i) {
 function eyes(i) {
   clearTimeout(timer);
   $("#eyes").innerHTML = "";
-  const t = i / (N - 1);
-  if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ if (i < 2) return;
+const t = (i - 1) / (N - 2);
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const go = () => {
     const b = $("#eyes");
     if (b.children.length < Math.round(L([1, 7], t))) {
@@ -143,6 +144,7 @@ function show(i) {
   const r = document.documentElement.style;
   r.setProperty("--creep", i / (N - 1));
   r.setProperty("--dark", DARK[i]);
+  r.setProperty("--static", STATIC[i]);
   r.setProperty("--cbg", CARD[i][0]);
   r.setProperty("--cfg", CARD[i][1]);
   $("#bd").style.backgroundImage = "url(" + IMG[i] + ")";
@@ -266,10 +268,11 @@ function secret() {
   const r = document.documentElement.style;
   r.setProperty("--creep", 1);
   r.setProperty("--dark", 0.2);
+  r.setProperty("--static", 1);
   r.setProperty("--cbg", CARD[4][0]);
   r.setProperty("--cfg", CARD[4][1]);
-  $("#bd").style.backgroundImage = "url(" + IMG[4] + ")";
-  $("#pic").src = IMG[4];
+  $("#bd").style.backgroundImage = "url(" + SECRET_IMG + ")";
+  $("#pic").src = SECRET_IMG;
   $("#txt").innerHTML =
     '<h1>???</h1><p>[Hidden chapter placeholder. In the real site this is its own file with its own text and picture, and it never appears in the chapters list.]</p><p><a href="#" id="bk" style="color:inherit">← Back to the story</a></p>';
   $("#bk").onclick = (e) => {
